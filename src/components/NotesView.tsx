@@ -241,7 +241,7 @@ export const NotesView = forwardRef<NotesViewHandle, NotesViewProps>(function No
         </header>
 
         <div className="hero-art">
-          <HomeIllustration className="hero-illustration" />
+          <HomeIllustration className="hero-illustration" date={nowDate} />
         </div>
 
         <div className="hero-info">

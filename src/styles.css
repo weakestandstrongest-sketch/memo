@@ -327,6 +327,8 @@ p {
   left: 0;
   width: 100%;
   height: calc(100% - 22px);
+  object-fit: contain;
+  pointer-events: none; /* no iOS image menu, and the swipe up still works */
   animation: hero-art-in 0.7s var(--ease) both;
 }
 
