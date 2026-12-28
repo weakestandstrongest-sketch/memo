@@ -169,6 +169,7 @@ export const ja = {
 
   toast: {
     deleted: 'メモを削除しました。',
+    undo: '元に戻す',
     connected: (a: string, b: string) => `「${a}」と「${b}」をつなぎました`,
     linkRemoved: 'つながりを外しました。',
     pinned: 'ピン留めしました。',

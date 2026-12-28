@@ -4,6 +4,8 @@ export interface ToastMessage {
   id: number;
   text: string;
   tone?: 'info' | 'error';
+  /** A button in the message, e.g. "undo". It stays a little longer then. */
+  action?: { label: string; run: () => void };
 }
 
 interface ToastProps {
@@ -15,15 +17,27 @@ interface ToastProps {
 export function Toast({ toast, onDone }: ToastProps) {
   useEffect(() => {
     if (!toast) return;
-    const t = window.setTimeout(onDone, toast.tone === 'error' ? 6000 : 2600);
+    const t = window.setTimeout(onDone, toast.tone === 'error' || toast.action ? 6000 : 2600);
     return () => window.clearTimeout(t);
   }, [toast, onDone]);
 
   return (
     <div className="toast-region" aria-live="polite" aria-atomic="true">
       {toast && (
-        <div key={toast.id} className={`toast ${toast.tone === 'error' ? 'is-error' : ''}`} role="status">
+        <div key={toast.id} className={`toast ${toast.tone === 'error' ? 'is-error' : ''} ${toast.action ? 'has-action' : ''}`} role="status">
           {toast.text}
+          {toast.action && (
+            <button
+              type="button"
+              className="toast-action"
+              onClick={() => {
+                toast.action!.run();
+                onDone();
+              }}
+            >
+              {toast.action.label}
+            </button>
+          )}
         </div>
       )}
     </div>

@@ -7,6 +7,7 @@ import {
   checkConnection,
   connectNotes,
   deleteNote,
+  restoreNote,
   disconnect,
   emptyUniverse,
   freshness,
@@ -62,6 +63,22 @@ describe('notes', () => {
     expect(data.notes.map((n) => n.id)).toEqual([b.id]);
     expect(data.layout[a.id]).toBeUndefined();
     expect(data.connections).toHaveLength(0);
+  });
+
+  it('brings a deleted note back with its position and connections', () => {
+    const a = make('A');
+    const b = make('B');
+    const c = make('C');
+    let before = [a, b, c].reduce((d, n) => addNote(d, n, { x: 0, y: 0 }), emptyUniverse());
+    before = connectNotes(connectNotes(before, a.id, b.id), a.id, c.id);
+    const after = deleteNote(before, a.id);
+    const back = restoreNote(after, before, a.id);
+    expect(back.notes).toHaveLength(3);
+    expect(back.layout[a.id]).toEqual(before.layout[a.id]);
+    expect(back.connections).toHaveLength(2);
+    expect(restoreNote(back, before, a.id)).toBe(back); // twice changes nothing
+    // C was deleted in the meantime: no connection to nowhere
+    expect(restoreNote(deleteNote(after, c.id), before, a.id).connections).toHaveLength(1);
   });
 
   it('validates required fields', () => {

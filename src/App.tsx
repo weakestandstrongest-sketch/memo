@@ -107,8 +107,8 @@ export default function App({ onLockNow }: AppProps) {
     };
   }, []);
 
-  const showToast = useCallback((text: string, tone: ToastMessage['tone'] = 'info') => {
-    setToast({ id: Date.now() + Math.random(), text, tone });
+  const showToast = useCallback((text: string, tone: ToastMessage['tone'] = 'info', action?: ToastMessage['action']) => {
+    setToast({ id: Date.now() + Math.random(), text, tone, action });
   }, []);
   const clearToast = useCallback(() => setToast(null), []);
 
@@ -336,6 +336,14 @@ export default function App({ onLockNow }: AppProps) {
     showToast(note.pinned ? ja.toast.unpinned : ja.toast.pinned);
   };
 
+  /** From the list: no question first, but the message offers to bring it back. */
+  const deleteWithUndo = (id: string) => {
+    const undo = actions.deleteNote(id);
+    if (!undo) return;
+    if (id === selectedId) setSelectedId(null);
+    showToast(ja.toast.deleted, 'info', { label: ja.toast.undo, run: undo });
+  };
+
   const toggleGroup = (id: string) =>
     setActiveGroups((prev) => {
       const next = new Set(prev);
@@ -446,6 +454,8 @@ export default function App({ onLockNow }: AppProps) {
             writePref('notes-order', o);
           }}
           onOpen={(id) => openNote(id)}
+          onTogglePin={togglePin}
+          onDelete={deleteWithUndo}
           onCreate={() => createMemo()}
           onShowMap={() => changeView('map')}
           onShowGroupInMap={(id) => {

@@ -130,6 +130,28 @@ export function deleteNote(data: UniverseData, id: string): UniverseData {
   };
 }
 
+/** Puts a note deleted from `before` back, with its position and the connections that can still exist. */
+export function restoreNote(data: UniverseData, before: UniverseData, id: string): UniverseData {
+  const note = before.notes.find((n) => n.id === id);
+  if (!note || data.notes.some((n) => n.id === id)) return data;
+  const { groupId, ...rest } = note;
+  const back: Note = groupId && data.groups.some((g) => g.id === groupId) ? note : rest;
+  const ids = new Set(data.notes.map((n) => n.id));
+  const pairs = new Set(data.connections.map((c) => pairKey(c.sourceId, c.targetId)));
+  const connections = before.connections.filter(
+    (c) =>
+      (c.sourceId === id || c.targetId === id) &&
+      ids.has(c.sourceId === id ? c.targetId : c.sourceId) &&
+      !pairs.has(pairKey(c.sourceId, c.targetId)),
+  );
+  return {
+    ...data,
+    notes: [...data.notes, back],
+    connections: [...data.connections, ...connections],
+    layout: { ...data.layout, [id]: before.layout[id] ?? findFreePosition(data.layout, { x: 0, y: 0 }) },
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Connections
 // ---------------------------------------------------------------------------

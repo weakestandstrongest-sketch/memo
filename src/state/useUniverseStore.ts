@@ -16,6 +16,7 @@ import {
   disconnect,
   markOpened,
   moveNote,
+  restoreNote,
   settleNote,
   updateNote,
   type ConnectCheck,
@@ -30,6 +31,7 @@ type Action =
   | { type: 'add'; note: Note; near: Position }
   | { type: 'update'; id: string; patch: Partial<NewNoteInput> }
   | { type: 'delete'; id: string }
+  | { type: 'restore'; id: string; before: UniverseData }
   | { type: 'delete-if-blank'; id: string }
   | { type: 'connect'; a: string; b: string }
   | { type: 'disconnect'; connectionId: string }
@@ -50,6 +52,8 @@ function reducer(state: UniverseData, action: Action): UniverseData {
       return updateNote(state, action.id, action.patch);
     case 'delete':
       return deleteNote(state, action.id);
+    case 'restore':
+      return restoreNote(state, action.before, action.id);
     case 'delete-if-blank': {
       // Checked here (not by the caller) so text saved just before still counts.
       const note = state.notes.find((n) => n.id === action.id);
@@ -160,8 +164,12 @@ export function useUniverseStore(storage: UniverseStorage = defaultStorage) {
       updateNote(id: string, patch: Partial<NewNoteInput>) {
         apply({ type: 'update', id, patch });
       },
-      deleteNote(id: string) {
+      /** Deletes a memo. Returns how to bring it back (null if it was already gone). */
+      deleteNote(id: string): (() => void) | null {
+        const before = dataRef.current;
+        if (!before.notes.some((n) => n.id === id)) return null;
         apply({ type: 'delete', id });
+        return () => apply({ type: 'restore', id, before });
       },
       /** Removes a memo that was left with no title and no text (e.g. ＋ pressed by mistake). */
       deleteIfBlank(id: string) {

@@ -751,41 +751,119 @@ p {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--row);
+  --row: #1c1c1e;
 }
 
 .note-list li {
+  position: relative;
   animation: row-in 0.45s var(--ease) backwards;
   animation-delay: calc(var(--i, 0) * 28ms);
 }
 
+/* The line between two memos starts where the text does */
+.note-list li + li::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 68px;
+  right: 16px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  transform: scaleY(0.6);
+  pointer-events: none;
+}
+
 .note-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
   width: 100%;
-  min-height: 68px;
-  padding: 12px 14px 12px 12px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--bg);
+  min-height: 70px;
+  padding: 12px 16px 12px 14px;
+  border: none;
+  background: var(--row);
   text-align: left;
-  transition: border-color 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
+  touch-action: pan-y;
+  transform: translateX(var(--x, 0));
+  transition: background 0.2s ease;
 }
 
-.note-row:hover {
-  border-color: var(--line-strong);
-}
-
-.note-row:active {
-  transform: scale(0.985);
-}
-
+.note-row:active,
 .note-row.is-selected {
-  border-color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  background: #2c2c2e;
+}
+
+@media (hover: hover) {
+  .note-row:hover {
+    background: #252527;
+  }
+}
+
+.note-row:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Swipe right: pin. Swipe left: delete. The colour grows with the finger. */
+.swipe-action {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--w, 0);
+  display: none;
+  place-items: center;
+  overflow: hidden;
+  border: none;
+  color: #fff;
+}
+
+.swipe-action svg {
+  width: 24px;
+  height: 24px;
+  transition: transform 0.25s var(--ease-out-back);
+}
+
+.swipe-action.is-pin {
+  left: 0;
+  background: #ff9f0a;
+}
+
+.swipe-action.is-delete {
+  right: 0;
+  background: #ff3b30;
+}
+
+.is-right > .is-pin,
+.is-left > .is-delete,
+.is-moving > .swipe-action {
+  display: grid;
+}
+
+.is-moving.is-right > .is-delete,
+.is-moving.is-left > .is-pin {
+  display: none;
+}
+
+.is-far > .swipe-action svg {
+  transform: scale(1.25);
+}
+
+.is-moving > .note-row {
+  transition: transform 0.32s var(--ease), background 0.2s ease;
+}
+
+.is-moving > .swipe-action {
+  transition: width 0.32s var(--ease);
+}
+
+.swipe-row.is-leaving {
+  height: 0 !important;
+  overflow: hidden;
+  transition: height 0.24s var(--ease) 0.06s;
 }
 
 .note-row-glyph {
@@ -795,7 +873,7 @@ p {
   width: 40px;
   height: 40px;
   border-radius: 14px;
-  background: var(--bg-soft);
+  background: rgba(255, 255, 255, 0.09);
   color: var(--ink);
 }
 
@@ -2881,6 +2959,25 @@ p {
 .toast.is-error {
   background: var(--danger);
   border-radius: 18px;
+}
+
+.toast.has-action {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 6px 0 20px;
+}
+
+.toast-action {
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: #ffb340;
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: auto;
 }
 
 /* ---------- Animations ---------- */

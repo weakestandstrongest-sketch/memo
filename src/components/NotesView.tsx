@@ -17,6 +17,7 @@ import { displayTitle, previewText } from '../utils/noteTitle';
 import { GroupFilter, NO_GROUP } from './GroupFilter';
 import { HomeIllustration } from './HomeIllustration';
 import { ChevronIcon, CloseIcon, EditIcon, LinkIcon, OrbitIcon, PinIcon, SearchIcon, SmallPlusIcon } from './icons';
+import { SwipeRow } from './SwipeRow';
 import { StarIcon } from './universe/StarGlyph';
 
 export type NotesOrder = 'recent' | 'groups';
@@ -46,6 +47,9 @@ interface NotesViewProps {
   order: NotesOrder;
   onOrderChange: (order: NotesOrder) => void;
   onOpen: (id: string) => void;
+  /** Swiping a row right / left. */
+  onTogglePin: (id: string) => void;
+  onDelete: (id: string) => void;
   onCreate: () => void;
   onShowMap: () => void;
   onShowGroupInMap: (id: string) => void;
@@ -84,6 +88,8 @@ export const NotesView = forwardRef<NotesViewHandle, NotesViewProps>(function No
     order,
     onOrderChange,
     onOpen,
+    onTogglePin,
+    onDelete,
     onCreate,
     onShowMap,
     onShowGroupInMap,
@@ -180,7 +186,13 @@ export const NotesView = forwardRef<NotesViewHandle, NotesViewProps>(function No
     const preview = previewText(n);
     const i = index++;
     return (
-      <li key={n.id} style={{ ['--i' as string]: Math.min(i, 12) }}>
+      <SwipeRow
+        key={n.id}
+        pinned={Boolean(n.pinned)}
+        style={{ ['--i' as string]: Math.min(i, 12) }}
+        onPin={() => onTogglePin(n.id)}
+        onDelete={() => onDelete(n.id)}
+      >
         <button
           type="button"
           className={`note-row ${n.id === selectedId ? 'is-selected' : ''}`}
@@ -211,7 +223,7 @@ export const NotesView = forwardRef<NotesViewHandle, NotesViewProps>(function No
             </span>
           </span>
         </button>
-      </li>
+      </SwipeRow>
     );
   };
 
