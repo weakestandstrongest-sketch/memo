@@ -132,7 +132,6 @@ function ForgotDialog({ onClose }: { onClose: () => void }) {
       }
     >
       <p className="confirm-message">{t.text}</p>
-      <p className="confirm-message forgot-backup">{t.backupText}</p>
       <label className="field-label" htmlFor="forgot-confirm">
         {t.typeLabel}
       </label>

@@ -3,12 +3,10 @@ import { ja } from '../i18n/ja';
 import { createSalt, hashPasscode, PASSCODE_MAX, PASSCODE_MIN, verifyPasscode } from '../security/passcode';
 import {
   AUTO_LOCK_OPTIONS,
-  BACKUP_INTERVAL_OPTIONS,
   updateSettings,
   useSettings,
   type Settings,
 } from '../storage/settings';
-import { formatDateTime } from '../utils/format';
 import { Modal } from './Modal';
 import { PinPad } from './PinPad';
 
@@ -16,13 +14,12 @@ type View = 'main' | 'set' | 'change' | 'disable';
 
 interface SettingsDialogProps {
   onClose: () => void;
-  onExport: () => void;
   onToast: (text: string, tone?: 'info' | 'error') => void;
 }
 
 const t = ja.settings;
 
-export function SettingsDialog({ onClose, onExport, onToast }: SettingsDialogProps) {
+export function SettingsDialog({ onClose, onToast }: SettingsDialogProps) {
   const settings = useSettings();
   const [view, setView] = useState<View>('main');
 
@@ -48,7 +45,7 @@ export function SettingsDialog({ onClose, onExport, onToast }: SettingsDialogPro
     );
   }
 
-  const { lock, backup } = settings;
+  const { lock } = settings;
   return (
     <Modal
       title={t.title}
@@ -105,37 +102,6 @@ export function SettingsDialog({ onClose, onExport, onToast }: SettingsDialogPro
           </button>
         )}
         <p className="settings-note">{t.lockLimitNote}</p>
-      </section>
-
-      <section className="settings-section" aria-labelledby="settings-backup">
-        <h3 id="settings-backup" className="section-title">
-          {t.backupHeading}
-        </h3>
-        <div className="field">
-          <label htmlFor="backup-interval" className="field-label">
-            {t.backupLabel}
-          </label>
-          <select
-            id="backup-interval"
-            className="input select"
-            value={backup.intervalDays}
-            onChange={(e) => {
-              const days = Number(e.target.value);
-              save((s) => ({ ...s, backup: { ...s.backup, intervalDays: days, snoozedUntil: null } }));
-            }}
-          >
-            {BACKUP_INTERVAL_OPTIONS.map((d) => (
-              <option key={d} value={d}>
-                {t.backupOption(d)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <p className="settings-text">{t.lastBackup(backup.lastBackupAt ? formatDateTime(backup.lastBackupAt) : null)}</p>
-        <button type="button" className="button button-ghost" onClick={onExport}>
-          {t.exportNow}
-        </button>
-        <p className="settings-note">{t.backupNote}</p>
       </section>
 
       <section className="settings-section" aria-labelledby="settings-display">

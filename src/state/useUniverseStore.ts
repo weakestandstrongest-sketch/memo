@@ -182,9 +182,6 @@ export function useUniverseStore(storage: UniverseStorage = defaultStorage) {
       settleStar(id: string) {
         apply({ type: 'settle', id });
       },
-      replaceAll(next: UniverseData) {
-        apply({ type: 'replace', data: next });
-      },
       /** Creates a group (galaxy). Returns it so the caller can use its id. */
       createGroup(name: string, color: string): Group {
         const group = buildGroup(name, color);

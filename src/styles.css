@@ -3,7 +3,7 @@
    White and black only: color is replaced by weight, size, space and motion.
    Sections: tokens · base · buttons · home (picture + list) · group chips · memo page ·
    tab bar · map · stars & lines · galaxies · map overlays · history · menus ·
-   modals · forms · connect picker · settings · lock · help · toast & reminder ·
+   modals · forms · connect picker · settings · lock · help · toast ·
    animations · responsive
    ========================================================================== */
 
@@ -2609,11 +2609,6 @@ p {
   text-align: center;
 }
 
-.forgot-backup {
-  margin: 10px 0 14px;
-  color: var(--muted);
-}
-
 /* ---------- Lock screen ---------- */
 .lock-screen {
   position: fixed;
@@ -2859,7 +2854,7 @@ p {
   text-align: center;
 }
 
-/* ---------- Toast & reminder ---------- */
+/* ---------- Toast ---------- */
 .toast-region {
   position: fixed;
   z-index: 200;
@@ -2886,55 +2881,6 @@ p {
 .toast.is-error {
   background: var(--danger);
   border-radius: 18px;
-}
-
-.reminder {
-  position: fixed;
-  z-index: 17;
-  left: 50%;
-  bottom: calc(var(--tabbar-height) + 14px);
-  transform: translateX(-50%);
-  width: min(560px, calc(100vw - 32px));
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 14px 14px 20px;
-  border-radius: 24px;
-  background: var(--ink);
-  color: #fff;
-  box-shadow: var(--shadow);
-  animation: toast-in 0.3s ease-out;
-}
-
-.reminder-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.75);
-}
-
-.reminder-text strong {
-  color: #fff;
-  font-size: 14px;
-}
-
-.reminder-actions {
-  display: flex;
-  gap: 8px;
-  flex: none;
-}
-
-.reminder .button-small {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-}
-
-.reminder .button-small.button-primary {
-  background: #fff;
-  color: var(--ink);
 }
 
 /* ---------- Animations ---------- */
@@ -3152,18 +3098,6 @@ p {
     width: auto;
     transform: none;
     gap: 10px;
-  }
-
-  .reminder {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    padding: 16px;
-  }
-
-  .reminder-actions .button {
-    flex: 1;
-    min-height: 40px;
   }
 
   .toast-region {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Note, Position, UniverseData } from './domain/types';
+import type { Note, Position } from './domain/types';
 import { randomShape } from './domain/stars';
 import { formatDateTime } from './utils/format';
 import { displayTitle } from './utils/noteTitle';
@@ -7,13 +7,11 @@ import { GROUP_COLORS } from './domain/groups';
 import { historyRange, linkedNotes, matchesQuery, universeAt } from './domain/universe';
 import { ja } from './i18n/ja';
 import { useUniverseStore, type StorageNotice } from './state/useUniverseStore';
-import { exportBackup, readBackupFile } from './storage/backupFile';
 import { readPref, writePref } from './storage/preferences';
-import { daysSinceBackup, isBackupDue, updateSettings, useSettings } from './storage/settings';
+import { useSettings } from './storage/settings';
 import { useElementRect } from './hooks/useElementRect';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useVisualViewportVars } from './hooks/useVisualViewport';
-import { BackupReminder } from './components/BackupReminder';
 import { GroupFilter, NO_GROUP } from './components/GroupFilter';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { ConnectPicker } from './components/ConnectPicker';
@@ -34,7 +32,6 @@ import { Universe, type Insets, type UniverseHandle } from './components/univers
 type Dialog =
   | { kind: 'connect'; id: string }
   | { kind: 'delete'; id: string }
-  | { kind: 'import'; data: UniverseData }
   | { kind: 'help' }
   | { kind: 'settings' }
   /** `forNote`: the memo whose "グループ" asked for a new group (it joins the group). */
@@ -395,43 +392,11 @@ export default function App({ onLockNow }: AppProps) {
     writePref('hint-dismissed', '1');
   };
 
-  // --- Backup import / export ---------------------------------------------
-  /** Exports a backup and remembers when, for the backup reminder. */
-  const runExport = () => {
-    exportBackup(data)
-      .then((result) => {
-        if (result === 'cancelled') return;
-        showToast(result === 'shared' ? ja.toast.shared : ja.toast.exported);
-        updateSettings((s) => ({
-          ...s,
-          backup: { ...s.backup, lastBackupAt: new Date().toISOString(), snoozedUntil: null },
-        }));
-      })
-      .catch(() => showToast(ja.backup.errors.exportFailed, 'error'));
-  };
-
-  const importFile = async (file: File) => {
-    try {
-      const imported = await readBackupFile(file);
-      setDialog({ kind: 'import', data: imported });
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : ja.backup.errors.readFailed, 'error');
-    }
-  };
-
   // --- Render ----------------------------------------------------------------
   const connecting = dialog?.kind === 'connect' ? notesById.get(dialog.id) : undefined;
   const deleting = dialog?.kind === 'delete' ? notesById.get(dialog.id) : undefined;
-  const hasOwnNotes = data.notes.some((n) => !n.sample);
   // The tab bar steps aside while a memo fills the phone screen.
   const showTabBar = !(compact && pageVisible) && !connectSourceId && !history;
-  const showReminder =
-    isBackupDue(settings.backup, hasOwnNotes, new Date(clock)) &&
-    !dialog &&
-    !connectSourceId &&
-    !history &&
-    !(compact && pageVisible);
-
   const menu = (
     <DataMenu
       onFitAll={() => {
@@ -439,8 +404,6 @@ export default function App({ onLockNow }: AppProps) {
         window.setTimeout(() => universeRef.current?.fitAll(), 60);
       }}
       onShowHelp={() => setDialog({ kind: 'help' })}
-      onExport={runExport}
-      onImportFile={importFile}
       onOpenSettings={() => setDialog({ kind: 'settings' })}
       onOpenHistory={requestHistory}
       onLockNow={onLockNow}
@@ -606,7 +569,7 @@ export default function App({ onLockNow }: AppProps) {
             />
           )}
 
-          {hintVisible && !showReminder && !history && !selected && !connectSourceId && data.notes.length > 0 && (
+          {hintVisible && !history && !selected && !connectSourceId && data.notes.length > 0 && (
             <div className="hint">
               <span>{touch ? ja.hint.touch : ja.hint.mouse}</span>
               <button type="button" className="icon-button" aria-label={ja.hint.dismiss} onClick={dismissHint}>
@@ -663,20 +626,6 @@ export default function App({ onLockNow }: AppProps) {
         />
       )}
 
-      {showReminder && (
-        <BackupReminder
-          days={settings.backup.lastBackupAt ? daysSinceBackup(settings.backup, new Date(clock)) : null}
-          onExport={runExport}
-          onLater={() => {
-            updateSettings((s) => ({
-              ...s,
-              backup: { ...s.backup, snoozedUntil: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() },
-            }));
-            showToast(ja.toast.reminderSnoozed);
-          }}
-        />
-      )}
-
       {showTabBar && (
         <TabBar
           view={view}
@@ -725,31 +674,10 @@ export default function App({ onLockNow }: AppProps) {
         />
       )}
 
-      {dialog?.kind === 'import' && (
-        <ConfirmDialog
-          title={ja.importDialog.title}
-          message={
-            <p>
-              {ja.importDialog.message(data.notes.length, dialog.data.notes.length, dialog.data.connections.length)}
-            </p>
-          }
-          confirmLabel={ja.importDialog.confirm}
-          danger
-          onCancel={() => setDialog(null)}
-          onConfirm={() => {
-            actions.replaceAll(dialog.data);
-            setDialog(null);
-            setSelectedId(null);
-            showToast(ja.toast.imported);
-            window.setTimeout(() => universeRef.current?.fitAll(), 50);
-          }}
-        />
-      )}
-
       {dialog?.kind === 'help' && <HelpDialog touch={touch} onClose={() => setDialog(null)} />}
 
       {dialog?.kind === 'settings' && (
-        <SettingsDialog onClose={() => setDialog(null)} onExport={runExport} onToast={showToast} />
+        <SettingsDialog onClose={() => setDialog(null)} onToast={showToast} />
       )}
 
       {dialog?.kind === 'group-create' && (

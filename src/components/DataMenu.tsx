@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ja } from '../i18n/ja';
-import { isAppleMobile } from '../storage/backupFile';
 import { MenuIcon } from './icons';
 
 interface DataMenuProps {
-  onExport: () => void;
-  onImportFile: (file: File) => void;
   onFitAll: () => void;
   onShowHelp: () => void;
   onOpenSettings: () => void;
@@ -14,10 +11,8 @@ interface DataMenuProps {
   onLockNow?: () => void;
 }
 
-/** "⋯" menu with view and backup options. */
+/** "⋯" menu with view options. */
 export function DataMenu({
-  onExport,
-  onImportFile,
   onFitAll,
   onShowHelp,
   onOpenSettings,
@@ -26,7 +21,6 @@ export function DataMenu({
 }: DataMenuProps) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -73,13 +67,6 @@ export function DataMenu({
             {ja.menu.help}
           </button>
           <div className="menu-separator" role="separator" />
-          <button type="button" role="menuitem" className="menu-item" onClick={run(onExport)}>
-            {ja.menu.export}
-          </button>
-          <button type="button" role="menuitem" className="menu-item" onClick={run(() => fileRef.current?.click())}>
-            {ja.menu.import}
-          </button>
-          <div className="menu-separator" role="separator" />
           <button type="button" role="menuitem" className="menu-item" onClick={run(onOpenSettings)}>
             {ja.menu.settings}
           </button>
@@ -91,18 +78,6 @@ export function DataMenu({
           <p className="menu-note">{ja.menu.note}</p>
         </div>
       )}
-      <input
-        ref={fileRef}
-        type="file"
-        // iOS may grey out .json files when a file type filter is set, so only filter on other systems.
-        accept={isAppleMobile() ? undefined : 'application/json,.json'}
-        hidden
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = '';
-          if (file) onImportFile(file);
-        }}
-      />
     </div>
   );
 }
