@@ -346,6 +346,9 @@ export default function App({ onLockNow }: AppProps) {
       else next.add(id);
       return next;
     });
+  /** In the list, a group shows alone: choosing another one switches to it, choosing it again shows everything. */
+  const chooseGroup = (id: string) =>
+    setActiveGroups((prev) => (prev.size === 1 && prev.has(id) ? new Set() : new Set([id])));
   const clearFilters = () => {
     setQuery('');
     setActiveGroups(new Set());
@@ -472,7 +475,7 @@ export default function App({ onLockNow }: AppProps) {
           onQueryChange={setQuery}
           activeGroups={activeGroups}
           groupCounts={groupCounts}
-          onToggleGroup={toggleGroup}
+          onToggleGroup={chooseGroup}
           onClearGroups={() => setActiveGroups(new Set())}
           order={order}
           onOrderChange={(o) => {

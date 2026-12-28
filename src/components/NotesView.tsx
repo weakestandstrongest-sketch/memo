@@ -158,7 +158,7 @@ export const NotesView = forwardRef<NotesViewHandle, NotesViewProps>(function No
           title: t.ungrouped,
           notes: sorted.filter((n) => !n.groupId || !known.has(n.groupId)),
         },
-      ];
+      ].filter((s) => activeGroups.size === 0 || activeGroups.has(s.key)); // a chosen group: that one only
     }
     const pinned = filtering ? [] : sorted.filter((n) => n.pinned);
     const rest = filtering ? sorted : sorted.filter((n) => !n.pinned);
@@ -171,7 +171,7 @@ export const NotesView = forwardRef<NotesViewHandle, NotesViewProps>(function No
         notes: rest.filter((n) => dateBucket(n.updatedAt, new Date(now)) === b),
       })),
     ].filter((s) => s.notes.length > 0);
-  }, [notes, groups, order, filtering, now]);
+  }, [notes, groups, activeGroups, order, filtering, now]);
 
   let index = 0; // for the staggered fade-in of rows
 
@@ -417,7 +417,7 @@ export const NotesView = forwardRef<NotesViewHandle, NotesViewProps>(function No
                     )}
                   </section>
                 ))}
-                {order === 'groups' && (
+                {order === 'groups' && activeGroups.size === 0 && (
                   <button type="button" className="button button-ghost notes-new-group" onClick={onCreateGroup}>
                     <SmallPlusIcon />
                     {t.newGroup}
