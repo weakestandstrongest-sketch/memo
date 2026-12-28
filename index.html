@@ -297,7 +297,7 @@
     var fab = C.fab && document.querySelector(C.fab);
     return { type: 'hibi:bar', tabs: tabs, selected: sel, fab: fab && fab.getClientRects().length ? C.fabSym : '', fabLabel: fab ? (fab.getAttribute('aria-label') || '') : '', hidden: hidden };
   }
-  function send() { raf = 0; if (!on) return; var s = state(), j = JSON.stringify(s); if (j !== last) { last = j; parent.postMessage(s, '*'); } }
+  function send() { raf = 0; if (!on) return; var s = state(), j = JSON.stringify(s); if (j !== last) { last = j; parent.postMessage(s, '*'); } tellEdge(); }
   function soon() { if (on && !raf) raf = requestAnimationFrame(send); }
   var mo = new MutationObserver(soon);
   addEventListener('message', function (e) {
@@ -317,7 +317,8 @@
   setInterval(soon, 500);
   // ひび手帳が上の帯を出さないとき：時計のぶんのあきを受けとり、地の色を返す（ひび手帳が、まわりと時計の色を合わせる）
   var edge = false, ground = '';
-  function bg() { var a = [document.body, document.documentElement]; for (var i = 0; i < 2; i++) { var c = getComputedStyle(a[i]).backgroundColor; if (c && !/^rgba\(.*, 0\)$/.test(c) && c !== 'transparent') return c; } return ''; }
+  // 黒いメモの一覧が出ているあいだは、黒と伝える（下のバー・3つのボタン・時計が、黒に合う色になる）
+  function bg() { var t = document.querySelector('meta[name="theme-color"]'); if (t && t.content === '#000000') return 'rgb(0, 0, 0)'; var a = [document.body, document.documentElement]; for (var i = 0; i < 2; i++) { var c = getComputedStyle(a[i]).backgroundColor; if (c && !/^rgba\(.*, 0\)$/.test(c) && c !== 'transparent') return c; } return ''; }
   function tellEdge() { if (!edge) return; var c = bg(); if (c !== ground) { ground = c; parent.postMessage({ type: 'hibi:edge-ok', bg: c }, '*'); } }
   addEventListener('message', function (e) {
     var d = e.data; if (e.source !== parent || !d || d.type !== 'hibi:edge') return;
